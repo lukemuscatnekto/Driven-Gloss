@@ -61,6 +61,15 @@ export function Footer() {
         </div>
       </PageContainer>
 
+      <PageContainer className="mt-5 border-t border-white/6 pt-4">
+        <nav aria-label="Service guides" className="flex flex-wrap gap-x-5 gap-y-2 text-xs text-white/45">
+          <a href="/mobile-car-wash-malta/" className="transition-colors hover:text-white/80">Mobile Car Wash Malta</a>
+          <a href="/car-interior-cleaning-malta/" className="transition-colors hover:text-white/80">Interior Cleaning Malta</a>
+          <a href="/headlight-restoration-malta/" className="transition-colors hover:text-white/80">Headlight Restoration Malta</a>
+          <a href="/car-detailing-mosta/" className="transition-colors hover:text-white/80">Car Detailing Mosta</a>
+        </nav>
+      </PageContainer>
+
       <PageContainer className="mt-4 flex flex-col gap-1 border-t border-white/6 pt-4 text-xs text-white/35 md:mt-6 md:flex-row md:items-center md:justify-between md:gap-2 md:pt-5">
         <p>&copy; {year} Driven Gloss. All rights reserved.</p>
         <a
