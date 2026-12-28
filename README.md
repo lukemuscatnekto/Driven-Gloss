@@ -1,7 +1,14 @@
 # Driven Gloss website
 
-Single-page website for Driven Gloss mobile car detailing (Malta).
-Built with React, TypeScript, Vite and Tailwind CSS.
+Driven Gloss provides mobile detailing across Malta, based in Mosta. Appointments take place at the customer’s location. The homepage uses React, TypeScript, Vite and Tailwind CSS. The four service guides are static HTML in `public/` and retain their existing URLs.
+
+## Mobile bookings
+
+All package and service booking links lead to the homepage form at `/#book` or `/#book-<service id>`. The choices are in `src/constants.ts` and `src/pricing.ts`. Customer details go into a WhatsApp draft only on form submission. The customer sends the message, then Driven Gloss confirms availability, location and price. No appointment is automatically created.
+
+## Production
+
+Run `npm ci`, `npm run lint`, `npm run build` and `npm run preview`. The build also renders the homepage to HTML for search engines, then React hydrates it in the browser. Use the complete build command on Vercel. When changing a price or contact, also check the four service guides and structured data in `index.html`.
 
 ## Running it
 
