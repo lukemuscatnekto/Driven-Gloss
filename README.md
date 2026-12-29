@@ -1,68 +1,31 @@
-# Driven Gloss website
+# DrivenGloss Detailing
 
-Driven Gloss provides mobile detailing across Malta, based in Mosta. Appointments take place at the customer’s location. The homepage uses React, TypeScript, Vite and Tailwind CSS. The four service guides are static HTML in `public/` and retain their existing URLs.
+This is the review build for the existing DrivenGloss Vite site. Mobile service covers all of Malta and indoor work in Mosta is by appointment. No public scheduling, CRM access, automated confirmation or payment flow is included.
 
-## Mobile bookings
+## Development
 
-All package and service booking links lead to the homepage form at `/#book` or `/#book-<service id>`. The choices are in `src/constants.ts` and `src/pricing.ts`. Customer details go into a WhatsApp draft only on form submission. The customer sends the message, then Driven Gloss confirms availability, location and price. No appointment is automatically created.
-
-## Production
-
-Run `npm ci`, `npm run lint`, `npm run build` and `npm run preview`. The build also renders the homepage to HTML for search engines, then React hydrates it in the browser. Use the complete build command on Vercel. When changing a price or contact, also check the four service guides and structured data in `index.html`.
-
-## Running it
+Use Node.js 24 and run the following from the project root.
 
 ```bash
-npm install
-npm run dev      # local preview at http://localhost:5173
-npm run build    # production build into dist/
+npm ci
+npm test
 npm run lint
+npm run build
+npm run preview
 ```
 
-## Where things live
+For hot reload run `npm run dev`. Use the complete build for search metadata and static output. Vercel uses the Vite preset, build command `npm run build` and output directory `dist`. Keep the existing domain, redirects and verification. Obtain owner approval before promoting any preview.
 
-| What | File |
-| --- | --- |
-| Phone, WhatsApp, Instagram, Facebook links | `src/constants.ts` |
-| Packages and prices | `src/pricing.ts` |
-| Before & after gallery content | `src/gallery.ts` |
-| Google reviews content | `src/reviews.ts` |
-| Page sections (in display order) | `src/App.tsx` |
-| Colours, fonts, shared styles | `src/index.css` |
-| Search / social preview text | `index.html` |
+## Content
 
-## Placeholders never go live
+- `src/constants.ts` holds contact links, operational details and the editable rain advisory. Set WEATHER.active to true for a rain notice.
+- `src/pricing.ts` defines packages, durations, paint care, extras and exclusion logic. A change to fees should also be checked against the hero, FAQs and service guides.
+- `src/components/QuoteForm.tsx` prepares a WhatsApp draft in the browser. The service and appointment links use /#book- followed by the catalogue ID or the mobile or garage preference.
+- `src/guides.ts` and `src/components/Guide.tsx` supply the eight permanent service routes. `src/prerender.tsx` and `scripts/prerender.mjs` generate their HTML, the homepage, policy page, 404, sitemap and schema. The generated sitemap replaces the development copy.
+- `src/gallery.ts` defines genuine comparisons and filter categories. Use a same-angle WebP pair in `public/gallery` with permission and blurred plates. Use toggle mode for different viewpoints. Only add the paint categories to verified jobs.
+- `src/reviews.ts` accepts a verified Google rating, count, date and attributed reviews with source links. Leave them empty until verified. The Stampet QR code in `public/rewards-qr.svg` and registration URL must match.
+- `src/components/Policies.tsx` contains drafts for owner and professional review. Confirm the controller, data retention and third-party processing details before release.
 
-Gallery items and reviews marked `placeholder: true` are shown only while
-developing (`npm run dev`). On the live site they are hidden, and a section
-with nothing real in it (plus its menu link) is not shown at all. To see
-placeholders in a production build: `VITE_SHOW_PLACEHOLDERS=true npm run build`.
+## Measurement
 
-## Adding a before & after project
-
-1. Copy the photos or video into `public/gallery/`
-   (see `public/gallery/README.md` for sizes and formats).
-2. Open `src/gallery.ts` and add an entry to `GALLERY_ITEMS`. Copy one of the
-   commented examples in that file.
-   - `type: 'compare'` — a before photo and an after photo. Add
-     `orientation: 'portrait'` for upright phone photos. By default visitors
-     drag a slider across the photo, which needs both photos taken from the
-     same spot. If they were taken from different angles, add `mode: 'toggle'`
-     so visitors tap Before / After instead.
-   - `type: 'video'` — a video with playback controls. Set
-     `orientation: 'portrait'` for vertical phone footage.
-3. Delete the placeholder entries once real ones exist.
-
-Items appear on the page in the order they are listed.
-
-## Adding Google reviews
-
-Open `src/reviews.ts`.
-
-1. Set `GOOGLE_REVIEWS_URL` to the Driven Gloss Google reviews link. This
-   switches on the "Read All Reviews on Google" button.
-2. Add each review to `REVIEWS`, copied exactly from Google: name, star
-   rating and text. Do not edit or invent reviews.
-3. Optionally set `GOOGLE_RATING` to the overall rating and review count
-   shown on Google.
-4. Delete the placeholder entries.
+Optional Google Analytics and Meta Pixel loading is limited to the canonical production hostname following separate consent. The review build does not send preview traffic. Do not set public environment variables containing credentials. Verify vendor settings for enhanced measurement, automatic advanced matching and automatic event detection before release. The site uses service selections and handoffs as distinct events. Neither represents a sent WhatsApp message, confirmed booking or sale.
