@@ -1,8 +1,22 @@
-import { INSTAGRAM_URL, PHONE_TEL, SOCIAL_LINK_PROPS } from '../constants'
+import { useEffect, useState } from 'react'
+import { PHONE_TEL, WHATSAPP_URL, SOCIAL_LINK_PROPS } from '../constants'
 import { markCtaInteraction } from '../utils/ctaInteraction'
 import { trackLinkClick } from '../utils/tracking'
 
 export function StickyMobileCTA() {
+  const [bookingVisible, setBookingVisible] = useState(false)
+  useEffect(() => {
+    const form = document.querySelector('.booking-form')
+    if (!form) return
+    const observer = new IntersectionObserver(([entry]) => setBookingVisible(entry.isIntersecting), {
+      rootMargin: '-70px 0px -60px',
+    })
+    observer.observe(form)
+    return () => observer.disconnect()
+  }, [])
+
+  if (bookingVisible) return null
+
   return (
     <div
       className="sticky-mobile-cta fixed right-0 bottom-0 left-0 z-50 border-t border-white/10 bg-charcoal/95 backdrop-blur-md print:hidden md:hidden"
@@ -22,15 +36,12 @@ export function StickyMobileCTA() {
           Call
         </a>
         <a
-          href={INSTAGRAM_URL}
+          href={WHATSAPP_URL}
           {...SOCIAL_LINK_PROPS}
-          onClick={() => {
-            markCtaInteraction()
-            trackLinkClick(INSTAGRAM_URL, { source: 'sticky-instagram' })
-          }}
+          onClick={() => trackLinkClick(WHATSAPP_URL, { source: 'mobile-chat' })}
           className="flex min-h-[54px] items-center justify-center bg-blue text-sm font-semibold tracking-widest text-charcoal uppercase transition-colors hover:bg-blue-light focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-blue-light"
         >
-          Instagram
+          WhatsApp
         </a>
       </div>
     </div>

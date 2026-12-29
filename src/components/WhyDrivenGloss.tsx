@@ -1,97 +1,74 @@
-import { SOCIAL_LINK_PROPS, getWhatsAppQuickQuoteUrl } from '../constants'
-import { markCtaInteraction } from '../utils/ctaInteraction'
-import { trackLinkClick } from '../utils/tracking'
-import { AnimateIn } from './AnimateIn'
-import { PageContainer } from './PageContainer'
-
-const whyPoints = [
-  {
-    number: '01',
-    title: 'We come to you',
-    description:
-      'Home, workplace, marina, or wherever your vehicle is parked. No waiting around at a car wash.',
-  },
-  {
-    number: '02',
-    title: 'Careful detailing, no shortcuts',
-    description: 'Safe wash methods, quality products, and proper attention to the small details.',
-  },
-  {
-    number: '03',
-    title: 'Protection that lasts',
-    description:
-      'Optional wax, ceramic spray, clay towel treatment, and glass protection to keep your car looking better for longer.',
-  },
-]
+import { INDOOR, REWARDS_URL, SOCIAL_LINK_PROPS, LOGO_NAV_PATH } from '../constants'
+import { SectionLabel } from './SectionLabel'
 
 export function WhyDrivenGloss() {
-  const quoteUrl = getWhatsAppQuickQuoteUrl()
-
-  const handleQuoteClick = () => {
-    markCtaInteraction()
-    trackLinkClick(quoteUrl, { source: 'why-driven-gloss-quote' })
-    window.open(quoteUrl, '_blank', 'noopener,noreferrer')
-  }
-
   return (
-    <section className="section-padding-compact max-md:pb-6 bg-surface-primary" aria-labelledby="why-heading">
-      <PageContainer>
-        <AnimateIn>
-          <h2 id="why-heading" className="section-heading">
-            Why Driven Gloss?
-          </h2>
-        </AnimateIn>
-
-        <div className="section-content grid md:grid-cols-2 md:items-start md:gap-12 lg:gap-16">
-          <div className="max-w-xl space-y-0 md:space-y-7">
-            {whyPoints.map((point, index) => (
-              <AnimateIn key={point.number} delay={index * 60}>
-                <article className="service-row service-row-mobile">
-                  <span className="font-display text-sm font-semibold tracking-wider text-pink uppercase">
-                    {point.number}
-                  </span>
-                  <h3 className="mt-1.5 text-base font-semibold tracking-wide text-white uppercase md:mt-2 md:text-lg">
-                    {point.title}
-                  </h3>
-                  <p className="mt-1.5 text-sm leading-snug text-white/80 md:mt-2 md:text-base md:leading-relaxed">
-                    {point.description}
-                  </p>
-                  {index < whyPoints.length - 1 && (
-                    <div className="editorial-divider editorial-divider-accent mt-5 md:mt-7" />
-                  )}
-                </article>
-              </AnimateIn>
-            ))}
+    <>
+      <section className="block-section tint" id="about">
+        <div className="page-container">
+          <SectionLabel>Why DrivenGloss Detailing?</SectionLabel>
+          <h2 className="section-heading">Distinction in Every Detail.</h2>
+          <div className="thirds">
+            <article>
+              <h3>On your schedule</h3>
+              <p>
+                We bring our professional equipment to you across Malta.
+                {INDOOR && ' Our Mosta garage also gives you an indoor option by appointment.'}
+              </p>
+            </article>
+            <article>
+              <h3>Care for every surface</h3>
+              <p>
+                From safe washing techniques to machine polishing, we choose premium products to suit your
+                car. <a href="#results">Compare our work.</a>
+              </p>
+            </article>
+            <article>
+              <h3>A personal quote</h3>
+              <p>
+                Start with clear prices. Tell us what matters to you and we’ll agree the details before work
+                starts. <a href="#rewards">Earn digital rewards.</a>
+              </p>
+            </article>
           </div>
-
-          <AnimateIn delay={120} className="hidden md:block">
-            <div className="max-w-sm border border-white/10 bg-charcoal/40 p-5 backdrop-blur-sm lg:pt-4">
-              <div className="editorial-divider editorial-divider-accent mb-5 w-14" aria-hidden="true" />
-              <h3 className="font-display text-sm font-semibold leading-snug tracking-[0.1em] text-white/70 uppercase">
-                Mobile Detailing in Malta
-              </h3>
-              <p className="mt-2 text-[0.65rem] tracking-[0.14em] text-white/45 uppercase">
-                At your home, workplace, or preferred location
-              </p>
-              <p className="mt-3 text-sm leading-relaxed text-white/65">
-                Send us your car model, location, and photos on WhatsApp for the most accurate quote.
-              </p>
-              <a
-                href={quoteUrl}
-                {...SOCIAL_LINK_PROPS}
-                onClick={(event) => {
-                  event.preventDefault()
-                  handleQuoteClick()
-                }}
-                aria-label="Get a WhatsApp quote from Driven Gloss"
-                className="btn mt-5 inline-flex min-h-11 w-full items-center justify-center rounded-sm bg-blue text-sm font-semibold tracking-[0.08em] text-charcoal uppercase transition-colors hover:bg-blue-light focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-light"
-              >
-                Get WhatsApp Quote
-              </a>
-            </div>
-          </AnimateIn>
         </div>
-      </PageContainer>
-    </section>
+      </section>
+      <section className="block-section" id="rewards">
+        <div className="page-container split">
+          <div>
+            <SectionLabel>DrivenGloss Rewards</SectionLabel>
+            <h2 className="section-heading">Every detail gets you closer to your next reward.</h2>
+            <p className="lead">
+              Collect five stamps and get €15 off your next detail. Join by email and save your digital card
+              to your wallet. No separate app needed.
+            </p>
+            <a href={REWARDS_URL} {...SOCIAL_LINK_PROPS} className="action">
+              Join DrivenGloss Rewards ↗
+            </a>
+          </div>
+          <div className="loyalty" aria-label="DrivenGloss digital loyalty card">
+            <div>
+              <img loading="lazy" src={LOGO_NAV_PATH} alt="" width="58" height="58" />
+              DrivenGloss <span>Rewards</span>
+            </div>
+            <div className="stamps" aria-hidden="true">
+              {[1, 2, 3, 4, 5].map((n) => (
+                <span key={n}>{n}</span>
+              ))}
+            </div>
+            <p>5 stamps · €15 off</p>
+            <a href={REWARDS_URL} {...SOCIAL_LINK_PROPS} className="qr">
+              <img
+                loading="lazy"
+                src="/rewards-qr.svg"
+                alt="Scan to join DrivenGloss Rewards on Stampet"
+                width="128"
+                height="128"
+              />
+            </a>
+          </div>
+        </div>
+      </section>
+    </>
   )
 }

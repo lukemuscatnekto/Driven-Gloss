@@ -13,9 +13,11 @@ export function VisualBreak() {
       <PageContainer className="relative flex h-full items-center">
         <div className="visual-break-text-panel max-w-md py-3 pr-3 md:py-5 md:pr-8">
           <p className="font-display text-[0.95rem] font-semibold tracking-tight text-white uppercase md:text-xl">
-            Mobile Detailing. Wherever You Are.
+            Driven Gloss — Your Location. Our Expertise. Exceptional Results.
           </p>
-          <p className="mt-1 text-xs tracking-wide text-white/55 md:mt-1.5 md:text-sm">Malta-based mobile car care.</p>
+          <p className="mt-1 text-xs tracking-wide text-white/85 md:mt-1.5 md:text-sm">
+            At your home or workplace across Malta.
+          </p>
         </div>
       </PageContainer>
     </section>

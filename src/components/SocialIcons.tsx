@@ -39,7 +39,10 @@ type SocialIconLinkProps = {
   className?: string
 }
 
-export function InstagramIconLink({ size = 'md', className = '' }: Omit<SocialIconLinkProps, 'href' | 'label'> & { label?: string }) {
+export function InstagramIconLink({
+  size = 'md',
+  className = '',
+}: Omit<SocialIconLinkProps, 'href' | 'label'> & { label?: string }) {
   return (
     <a
       href={INSTAGRAM_URL}
@@ -56,10 +59,14 @@ export function InstagramIconLink({ size = 'md', className = '' }: Omit<SocialIc
   )
 }
 
-export function FacebookIconLink({ size = 'md', className = '' }: Omit<SocialIconLinkProps, 'href' | 'label'> & { label?: string }) {
+export function FacebookIconLink({
+  size = 'md',
+  className = '',
+}: Omit<SocialIconLinkProps, 'href' | 'label'> & { label?: string }) {
   return (
     <a
       href={FACEBOOK_URL}
+      onClick={() => trackLinkClick(FACEBOOK_URL, { source: 'facebook-icon' })}
       {...SOCIAL_LINK_PROPS}
       aria-label="View Driven Gloss on Facebook"
       className={`inline-flex items-center justify-center text-white/55 transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-light ${buttonSizeMap[size]} ${className}`}

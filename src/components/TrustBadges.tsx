@@ -2,7 +2,14 @@ import { PageContainer } from './PageContainer'
 
 function LeafIcon() {
   return (
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true" className="text-pink-light">
+    <svg
+      width="20"
+      height="20"
+      viewBox="0 0 24 24"
+      fill="none"
+      aria-hidden="true"
+      className="text-pink-light"
+    >
       <path
         d="M12 3C8 7 5 10 5 14C5 17 7 19 9.5 19C11 19 12 18 12 18C12 18 13 19 14.5 19C17 19 19 17 19 14C19 10 16 7 12 3Z"
         stroke="currentColor"
@@ -16,7 +23,14 @@ function LeafIcon() {
 
 function CheckIcon() {
   return (
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true" className="text-pink-light">
+    <svg
+      width="20"
+      height="20"
+      viewBox="0 0 24 24"
+      fill="none"
+      aria-hidden="true"
+      className="text-pink-light"
+    >
       <path
         d="M5 12.5L10 17.5L19 7.5"
         stroke="currentColor"
@@ -29,13 +43,16 @@ function CheckIcon() {
 }
 
 const badges = [
-  { label: 'Eco-Friendly Products', icon: LeafIcon },
-  { label: 'Satisfaction Guaranteed', icon: CheckIcon },
+  { label: 'Care for every surface', icon: LeafIcon },
+  { label: 'Your satisfaction matters', icon: CheckIcon },
 ]
 
 export function TrustBadges() {
   return (
-    <section className="border-b border-white/6 bg-surface-secondary py-6 md:py-8" aria-label="Trust highlights">
+    <section
+      className="border-b border-white/6 bg-surface-secondary py-6 md:py-8"
+      aria-label="Trust highlights"
+    >
       <PageContainer>
         <ul className="mx-auto grid max-w-2xl grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-8">
           {badges.map(({ label, icon: Icon }) => (
