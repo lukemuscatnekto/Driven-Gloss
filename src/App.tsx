@@ -3,38 +3,61 @@ import { Contact } from './components/Contact'
 import { CookieConsent } from './components/CookieConsent'
 import { Footer } from './components/Footer'
 import { Hero } from './components/Hero'
-import { HowItWorks } from './components/HowItWorks'
 import { GoogleReviews } from './components/GoogleReviews'
-import { LocalContact } from './components/LocalContact'
+import { FAQ } from './components/FAQ'
+import { QuoteForm } from './components/QuoteForm'
 import { Navbar } from './components/Navbar'
 import { Pricing } from './components/Pricing'
 import { Services } from './components/Services'
 import { StickyMobileCTA } from './components/StickyMobileCTA'
-import { TrustBadges } from './components/TrustBadges'
-import { VisualBreak } from './components/VisualBreak'
 import { WhatsAppButton } from './components/WhatsAppButton'
 import { WhyDrivenGloss } from './components/WhyDrivenGloss'
+import { Guide } from './components/Guide'
+import { Policies } from './components/Policies'
+import { guides } from './guides'
 
-export default function App() {
+function Page({ slug }: { slug: string }) {
+  if (slug === 'policies') return <Policies />
+  const guide = guides.find((g) => g.slug === slug)
+  if (guide) return <Guide guide={guide} />
+  if (slug)
+    return (
+      <div className="page-container block-section guide">
+        <p className="stage">404</p>
+        <h1>Page not found</h1>
+        <p>Find a detailing service or start a new quote.</p>
+        <a className="action" href="/#services">
+          View services →
+        </a>
+      </div>
+    )
   return (
     <>
-      <Navbar />
+      <Hero />
+      <Services />
+      <Pricing />
+      <BeforeAfterGallery />
+      <GoogleReviews />
+      <QuoteForm />
+      <WhyDrivenGloss />
+      <FAQ />
+      <Contact />
+    </>
+  )
+}
+
+export default function App({ slug = '' }: { slug?: string }) {
+  return (
+    <>
+      <Navbar prefix={slug ? '/' : ''} />
       <main>
-        <Hero />
-        <Services />
-        <BeforeAfterGallery />
-        <Pricing />
-        <WhyDrivenGloss />
-        <VisualBreak />
-        <HowItWorks />
-        <TrustBadges />
-        <GoogleReviews />
-        <Contact />
-        <LocalContact />
+        <Page slug={slug} />
       </main>
       <Footer />
       <StickyMobileCTA />
-      <WhatsAppButton />
+      <aside aria-label="WhatsApp chat">
+        <WhatsAppButton />
+      </aside>
       <CookieConsent />
     </>
   )
