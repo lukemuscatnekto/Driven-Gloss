@@ -1,62 +1,37 @@
-import { CONSENT_STORAGE_KEY } from '../constants/analytics'
+import { hasAdvertising, hasAnalytics } from '../constants/analytics'
+import { isPaint, SERVICES } from '../pricing'
+import { REWARDS_URL } from '../constants'
+import { GOOGLE_REVIEWS_URL, WRITE_REVIEW_URL } from '../reviews'
 
-function hasConsent() {
-  try {
-    return typeof window !== 'undefined' && localStorage.getItem(CONSENT_STORAGE_KEY) === 'accepted'
-  } catch {
-    return false
-  }
+// Only use fixed labels from the UI or the service catalogue. Never pass a URL or form data.
+function event(name: string, label = 'site') {
+  if (hasAnalytics()) window.gtag?.('event', name, { event_label: label })
+  if (hasAdvertising()) window.fbq?.('trackCustom', name, { event_label: label })
 }
 
-function trackGaEvent(eventName: string, params?: Record<string, string>) {
-  if (!hasConsent() || typeof window.gtag !== 'function') return
-  window.gtag('event', eventName, params)
-}
-
-function trackMetaContact() {
-  if (!hasConsent() || typeof window.fbq !== 'function') return
-  window.fbq('track', 'Contact')
-}
-
-export function trackQuoteFormSubmit(source?: string) {
-  trackGaEvent('quote_form_submit', source ? { event_label: source } : undefined)
-  trackMetaContact()
-}
-
-export function trackWhatsAppClick(source?: string) {
-  trackGaEvent('whatsapp_click', source ? { event_label: source } : undefined)
-  trackMetaContact()
-}
-
-export function trackInstagramClick(source?: string) {
-  trackGaEvent('instagram_click', source ? { event_label: source } : undefined)
-}
-
-export function trackCallClick(source?: string) {
-  trackGaEvent('call_click', source ? { event_label: source } : undefined)
-}
-
-export function trackHeroCtaClick(source?: string) {
-  trackGaEvent('hero_cta_click', source ? { event_label: source } : undefined)
+export function trackQuoteFormSubmit(id: string) {
+  if (SERVICES.some((s) => s.id === id)) event('quote_handoff', id)
 }
 
 export function trackLinkClick(href: string, options?: { heroCta?: boolean; source?: string }) {
-  const source = options?.source
+  const label = options?.source
+  if (href.startsWith('tel:')) event('call_click', label)
+  else if (href.includes('instagram.com')) event('instagram_click', label)
+  else if (href.includes('facebook.com')) event('facebook_click', label)
+  else if (href.startsWith('https://wa.me/')) event('whatsapp_click', label)
+}
 
-  if (href.startsWith('tel:')) {
-    trackCallClick(source)
-    if (options?.heroCta) trackHeroCtaClick(source)
-    return
-  }
-
-  if (href.includes('instagram.com')) {
-    trackInstagramClick(source)
-    if (options?.heroCta) trackHeroCtaClick(source)
-    return
-  }
-
-  if (href.includes('wa.me')) {
-    trackWhatsAppClick(source)
-    if (options?.heroCta) trackHeroCtaClick(source)
-  }
+// One delegated path for quotation selections and partner links.
+export function trackSelection(e: MouseEvent) {
+  const href = e.target instanceof Element ? e.target.closest('a')?.getAttribute('href') : null
+  if (!href) return
+  if (href === REWARDS_URL) return event('rewards_click')
+  if (href === GOOGLE_REVIEWS_URL || href === WRITE_REVIEW_URL)
+    return event('google_review_click', href === WRITE_REVIEW_URL ? 'write' : 'read')
+  const id = href.match(/^\/?#book(?:-([a-z0-9-]+))?$/)?.[1]
+  if (href === '#book' || href === '/#book') event('quote_start')
+  if (!id) return
+  if (id === 'mobile' || id === 'garage') event('appointment_preference', id)
+  else if (SERVICES.some((s) => s.id === id))
+    event(isPaint(id) || id === 'sealant' ? 'premium_quote_start' : 'service_quote_start', id)
 }
