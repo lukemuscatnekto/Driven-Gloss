@@ -1,4 +1,3 @@
-import { SOCIAL_LINK_PROPS, getWhatsAppQuickQuoteUrl } from '../constants'
 import { AnimateIn } from './AnimateIn'
 import { Button } from './Button'
 import { PageContainer } from './PageContainer'
@@ -7,41 +6,36 @@ import { SectionLabel } from './SectionLabel'
 const steps = [
   {
     number: '01',
-    title: 'Send your details',
+    title: 'Share your location',
     description:
-      'Tell us your car model, location, preferred service, and send photos if possible.',
+      'Enter your vehicle, town and preferred service. You can add a photo when you send the message on WhatsApp.',
   },
   {
     number: '02',
     title: 'Get your quote',
-    description: 'We’ll recommend the right package, confirm the price, and arrange a suitable time.',
+    description: 'We’ll check access at your home or workplace and agree a price and time with you.',
   },
   {
     number: '03',
     title: 'We come to you',
-    description: 'Driven Gloss arrives at your location and takes care of the detail while you relax.',
+    description:
+      'We bring the products and equipment to your car and carry out your chosen detail while you get on with your day.',
   },
 ]
 
-const trustBadges = [
-  'Mobile across Malta',
-  'Premium products used',
-  'Water-conscious detailing',
-]
+const trustBadges = ['Mobile across Malta', 'Premium products used', 'Price agreed in advance']
 
 export function HowItWorks() {
-  const quoteUrl = getWhatsAppQuickQuoteUrl()
-
   return (
     <section
       id="how-it-works"
-      className="section-padding mobile-sticky-clearance bg-surface-secondary"
+      className="section-padding bg-surface-secondary"
       aria-labelledby="steps-heading"
     >
       <PageContainer>
         <AnimateIn>
           <div className="section-intro">
-            <SectionLabel>How It Works</SectionLabel>
+            <SectionLabel>Booking</SectionLabel>
             <h2 id="steps-heading" className="section-heading">
               How It Works
             </h2>
@@ -79,14 +73,13 @@ export function HowItWorks() {
         <AnimateIn delay={280}>
           <div className="mt-8 flex flex-col items-start gap-4 md:mt-10">
             <Button
-              href={quoteUrl}
+              href="#book"
               variant="primary"
               size="lg"
               className="btn-mobile-rounded w-full min-h-11 sm:w-auto md:rounded-sm"
               trackingSource="how-it-works-quote"
-              {...SOCIAL_LINK_PROPS}
             >
-              Get WhatsApp Quote
+              Get a Quote
             </Button>
             <ul
               className="flex flex-col gap-2 text-xs tracking-[0.08em] text-white/50 sm:flex-row sm:flex-wrap sm:gap-x-5 sm:gap-y-2"

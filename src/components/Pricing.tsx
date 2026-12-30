@@ -1,159 +1,163 @@
-import {
-  SOCIAL_LINK_PROPS,
-  getWhatsAppExtraServicesUrl,
-  getWhatsAppPackageUrl,
-} from '../constants'
-import { EXTRA_SERVICES, PRICING_PACKAGES } from '../pricing'
-import { markCtaInteraction } from '../utils/ctaInteraction'
-import { trackLinkClick } from '../utils/tracking'
-import { AnimateIn } from './AnimateIn'
-import { PageContainer } from './PageContainer'
+import { PRICE_NOTE, WORKSPACE } from '../constants'
+import { EXTRA_SERVICES, PRICING_PACKAGES, PAINT } from '../pricing'
 import { SectionLabel } from './SectionLabel'
+import { AnimateIn } from './AnimateIn'
 
-function FeatureCheckIcon() {
+function Features({ items }: { items: string[] }) {
   return (
-    <svg
-      width="14"
-      height="14"
-      viewBox="0 0 24 24"
-      fill="none"
-      aria-hidden="true"
-      className="mt-0.5 shrink-0 text-pink-light"
-    >
-      <path
-        d="M5 12.5L10 17.5L19 7.5"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
+    <ul className="features">
+      {items.map((text) => (
+        <li key={text}>{text}</li>
+      ))}
+    </ul>
   )
 }
 
-function openWhatsApp(url: string, source: string) {
-  markCtaInteraction()
-  trackLinkClick(url, { source })
-  window.open(url, '_blank', 'noopener,noreferrer')
-}
-
 export function Pricing() {
-  const extraServicesUrl = getWhatsAppExtraServicesUrl()
-
   return (
-    <section
-      id="pricing"
-      className="section-padding border-t border-white/6 bg-surface-primary"
-      aria-labelledby="pricing-heading"
-    >
-      <PageContainer>
-        <AnimateIn>
-          <div className="section-intro">
-            <SectionLabel>Pricing</SectionLabel>
-            <h2 id="pricing-heading" className="section-heading">
-              Choose Your Detail Package
-            </h2>
-            <p className="section-copy max-w-2xl">
-              Simple mobile detailing packages with optional extras. Not sure what your car needs? Send us photos on
-              WhatsApp and we&apos;ll guide you.
-            </p>
+    <>
+      <section className="block-section" id="pricing">
+        <div className="page-container">
+          <AnimateIn>
+            <SectionLabel>Packages &amp; prices</SectionLabel>
+            <h2 className="section-heading">Choose your detail</h2>
+          </AnimateIn>
+          <div className="thirds">
+            {PRICING_PACKAGES.map((item) => (
+              <article className={'panel package' + (item.popular ? ' popular' : '')} key={item.id}>
+                {item.popular && <span className="tag">Most popular</span>}
+                <h3>{item.name}</h3>
+                <p className="rate">
+                  From <b>€{item.amount}</b>
+                </p>
+                <p className="duration">Allow {item.duration}</p>
+                <p>{item.description}</p>
+                <Features items={item.features} />
+                <a
+                  className={'action' + (item.popular ? '' : ' outline')}
+                  href={'#book-' + item.id}
+                  aria-label={item.name + ' WhatsApp quote'}
+                >
+                  WhatsApp quote →
+                </a>
+              </article>
+            ))}
           </div>
-        </AnimateIn>
-
-        <div className="section-content grid grid-cols-1 gap-4 md:grid-cols-3 md:gap-6">
-          {PRICING_PACKAGES.map((pkg, index) => {
-            const packageUrl = getWhatsAppPackageUrl(pkg.name, pkg.price)
-
-            return (
-              <AnimateIn key={pkg.id} delay={index * 80}>
-                <article
-                  className={`offer-panel offer-panel-mobile flex h-full flex-col bg-surface-secondary p-5 md:p-6 ${
-                    pkg.popular
-                      ? 'offer-panel-pink border border-pink/25 ring-1 ring-pink/15'
-                      : 'border border-white/8'
-                  }`}
-                >
-                  {pkg.popular && (
-                    <span className="mb-3 inline-flex w-fit border border-pink/35 px-2.5 py-1 text-[0.6rem] font-semibold tracking-[0.18em] text-pink-light uppercase">
-                      Most Popular
-                    </span>
-                  )}
-                  <h3 className="text-base font-semibold tracking-wide text-white uppercase md:text-lg">
-                    {pkg.name}
-                  </h3>
-                  <p className="mt-2 text-[0.65rem] font-medium tracking-[0.12em] text-white/45 uppercase">
-                    Starting from
-                  </p>
-                  <p className="font-display text-[2.5rem] font-bold tracking-tight text-pink-light md:text-4xl">
-                    {pkg.price}
-                  </p>
-                  <ul className="mt-4 flex-1 space-y-2.5">
-                    {pkg.features.map((feature) => (
-                      <li key={feature} className="flex items-start gap-2.5 text-sm leading-snug text-white/65">
-                        <FeatureCheckIcon />
-                        <span>{feature}</span>
-                      </li>
-                    ))}
-                  </ul>
-                  <a
-                    href={packageUrl}
-                    {...SOCIAL_LINK_PROPS}
-                    onClick={(event) => {
-                      event.preventDefault()
-                      openWhatsApp(packageUrl, `pricing-${pkg.id}`)
-                    }}
-                    aria-label={`Book ${pkg.name} package on WhatsApp`}
-                    className={`btn mt-5 inline-flex min-h-11 w-full items-center justify-center rounded-sm text-sm font-semibold tracking-[0.08em] uppercase transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-light md:mt-6 ${
-                      pkg.popular
-                        ? 'bg-pink text-white hover:bg-pink-light'
-                        : 'border border-white/15 bg-charcoal-light text-white hover:border-white/30 hover:bg-charcoal-mid'
-                    }`}
-                  >
-                    {pkg.cta}
-                  </a>
-                </article>
-              </AnimateIn>
-            )
-          })}
-        </div>
-
-        <AnimateIn delay={120}>
-          <div className="section-content mt-8 border border-white/8 bg-surface-secondary p-5 md:mt-12 md:p-7">
-            <h3 className="text-base font-semibold tracking-wide text-white uppercase md:text-lg">Extra Services</h3>
-            <p className="mt-2 max-w-2xl text-sm leading-relaxed text-white/60">
-              Add extra treatments depending on your vehicle&apos;s condition.
-            </p>
-            <ul className="mt-5 grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
-              {EXTRA_SERVICES.map((service) => (
-                <li
-                  key={service.name}
-                  className="flex items-center justify-between gap-3 border border-white/6 bg-charcoal/30 px-3 py-3 text-sm"
-                >
-                  <span className="text-white/75">{service.name}</span>
-                  <span className="shrink-0 font-medium text-white/90">{service.price}</span>
-                </li>
+          <p className="fine">{PRICE_NOTE} Times vary with vehicle size and condition.</p>
+          <details className="extra-list">
+            <summary>Extras &amp; individual treatments</summary>
+            <div className="extras-grid">
+              {EXTRA_SERVICES.map((extra) => (
+                <a key={extra.id} className="pair" href={'#book-' + extra.id}>
+                  <span>{extra.name}</span>
+                  <b>{extra.price} ↗</b>
+                </a>
               ))}
-            </ul>
-            <a
-              href={extraServicesUrl}
-              {...SOCIAL_LINK_PROPS}
-              onClick={(event) => {
-                event.preventDefault()
-                openWhatsApp(extraServicesUrl, 'pricing-extra-services')
-              }}
-              aria-label="Ask about extra services on WhatsApp"
-              className="btn mt-5 inline-flex min-h-11 w-full items-center justify-center rounded-sm border border-white/15 bg-charcoal-light text-sm font-semibold tracking-[0.08em] text-white uppercase transition-colors hover:border-white/30 hover:bg-charcoal-mid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-light sm:w-auto sm:px-6"
-            >
-              Ask About Extra Services
-            </a>
+            </div>
+            <p className="fine">
+              Choose one treatment above or add several extras to your package in the quote form.
+            </p>
+          </details>
+        </div>
+      </section>
+      <section id="paint" className="block-section paint">
+        <div className="page-container">
+          <AnimateIn>
+            <SectionLabel>Premium paint care</SectionLabel>
+            <h2 className="section-heading">
+              Paint enhancement <span>&amp; correction</span>
+            </h2>
+            <p className="lead">
+              Swirls in the sun, dull reflections or deeper marks? We inspect the paint before recommending a
+              stage. Some scratches may be too deep to polish out safely.
+            </p>
+          </AnimateIn>
+          <div className="split">
+            {PAINT.map((item, i) => (
+              <article className="panel package" key={item.id}>
+                <p className="stage">Stage 0{i + 1}</p>
+                <h3>{item.name.slice(8)}</h3>
+                <p className="rate">
+                  {item.amount ? (
+                    <>
+                      From <b>€{item.amount}</b>
+                    </>
+                  ) : (
+                    'Price on quotation'
+                  )}
+                </p>
+                <p className="duration">Allow {item.duration}</p>
+                <p>{item.description}</p>
+                {!i && (
+                  <p className="notice">
+                    Clay-bar preparation is essential and included in the €240 starting price.
+                  </p>
+                )}
+                <details>
+                  <summary>What’s involved</summary>
+                  <Features items={item.features} />
+                </details>
+                <a className="inline-link" href={i ? '/paint-correction-malta/' : '/car-polishing-malta/'}>
+                  Explore Stage {i + 1} ↗
+                </a>
+                <a className="action" href={'#book-' + item.id}>
+                  Stage {i + 1} WhatsApp quote →
+                </a>
+              </article>
+            ))}
           </div>
-        </AnimateIn>
-
-        <p className="mt-6 max-w-3xl text-xs leading-relaxed text-white/40 md:mt-8">
-          Prices are starting prices and may vary depending on vehicle size, condition, and location. Send photos on
-          WhatsApp for the most accurate quote.
-        </p>
-      </PageContainer>
-    </section>
+          <table>
+            <caption>Which stage suits my paint?</caption>
+            <thead>
+              <tr>
+                <th>Compare</th>
+                <th>Stage 1</th>
+                <th>Stage 2</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th>Best for</th>
+                <td>Light swirls or dullness</td>
+                <td>More pronounced defects</td>
+              </tr>
+              <tr>
+                <th>Process</th>
+                <td>One polishing stage</td>
+                <td>Cut, then refine</td>
+              </tr>
+              <tr>
+                <th>Price</th>
+                <td>From €240</td>
+                <td>After inspection</td>
+              </tr>
+            </tbody>
+          </table>
+          <p className="fine">{WORKSPACE}</p>
+          <div className="sealant" id="sealant">
+            <div>
+              <SectionLabel>Protection</SectionLabel>
+              <h3>Ceramic sealant</h3>
+              <a className="inline-link" href="/ceramic-paint-protection-malta/">
+                Compare protection options ↗
+              </a>
+            </div>
+            <div>
+              <p>
+                A ceramic sealant adds gloss and a water-repellent layer that makes routine washing easier.
+                Ask about applying it after polishing.
+              </p>
+              <p>
+                The €20 ceramic spray is a separate add-on. A professional ceramic coating is a different
+                treatment. We’ll agree the finish with you after inspection.
+              </p>
+              <a className="action outline" href="#book-sealant">
+                Sealant WhatsApp quote →
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+    </>
   )
 }

@@ -1,15 +1,14 @@
-/**
- * BEFORE & AFTER GALLERY CONTENT
- *
- * This file is the only place you need to edit to add, remove or reorder
- * gallery projects. Put the image / video files in `public/gallery/` and
- * reference them here with a path starting `/gallery/`.
- *
- * Entries marked `placeholder: true` are dummy content. They are shown while
- * developing (`npm run dev`) and are hidden on the live site, so visitors
- * never see a placeholder. When you replace one with real assets, delete the
- * `placeholder: true` line.
- */
+// Only add verified work with permission to publish and plates obscured.
+export const CATEGORIES = [
+  'All Results',
+  'Interior Detailing',
+  'Exterior Detailing',
+  'Deep Cleaning',
+  'Paint Correction',
+  'Headlight Restoration',
+  'Paint Protection',
+] as const
+export type Category = (typeof CATEGORIES)[number]
 
 type GalleryBase = {
   /** Unique, lowercase, no spaces. e.g. 'bmw-3-series-interior' */
@@ -31,6 +30,7 @@ export type GalleryImage = {
 /** A before photo and an after photo of the same job. */
 export type CompareItem = GalleryBase & {
   type: 'compare'
+  categories: Category[]
   before: GalleryImage
   after: GalleryImage
   /** Use 'portrait' for upright phone photos (3:4). Defaults to 'landscape' (4:3). */
@@ -65,6 +65,7 @@ export const GALLERY_ITEMS: GalleryItem[] = [
   {
     type: 'compare',
     id: 'vw-interior',
+    categories: [CATEGORIES[1], CATEGORIES[3]],
     title: 'Volkswagen — Interior',
     orientation: 'portrait',
     before: {
@@ -79,6 +80,7 @@ export const GALLERY_ITEMS: GalleryItem[] = [
   {
     type: 'compare',
     id: 'boot-spare-wheel-well',
+    categories: [CATEGORIES[1], CATEGORIES[3]],
     title: 'Boot & Spare-Wheel Well',
     orientation: 'portrait',
     before: {
@@ -93,7 +95,8 @@ export const GALLERY_ITEMS: GalleryItem[] = [
   {
     type: 'compare',
     id: 'toyota-exterior',
-    title: 'Toyota — Exterior',
+    categories: [CATEGORIES[2], CATEGORIES[5]],
+    title: 'Toyota — Headlight Restoration',
     orientation: 'portrait',
     before: {
       src: '/gallery/toyota-front-before.webp',
@@ -107,6 +110,7 @@ export const GALLERY_ITEMS: GalleryItem[] = [
   {
     type: 'compare',
     id: 'jeep-avenger-exterior',
+    categories: [CATEGORIES[2]],
     title: 'Jeep Avenger — Exterior',
     orientation: 'portrait',
     before: {
@@ -121,6 +125,7 @@ export const GALLERY_ITEMS: GalleryItem[] = [
   {
     type: 'compare',
     id: 'jeep-avenger-interior',
+    categories: [CATEGORIES[1]],
     title: 'Jeep Avenger — Interior',
     orientation: 'portrait',
     mode: 'toggle',
@@ -132,44 +137,5 @@ export const GALLERY_ITEMS: GalleryItem[] = [
       src: '/gallery/jeep-interior-after.webp',
       alt: 'Jeep Avenger interior after detailing, with clean seats, dashboard and carpet mats',
     },
-  },
-
-  // ── Videos ──────────────────────────────────────────────────────────────
-  // Example of a real entry:
-  // {
-  //   type: 'video',
-  //   id: 'audi-a3-full-detail',
-  //   title: 'Audi A3 — Full Detail',
-  //   label: 'Before & After',
-  //   src: '/gallery/audi-a3-full-detail.mp4',
-  //   poster: '/gallery/audi-a3-full-detail-poster.webp',
-  //   orientation: 'portrait',
-  // },
-  {
-    type: 'video',
-    id: 'placeholder-video-1',
-    title: 'Video title',
-    label: 'Before & After',
-    src: '',
-    poster: '/gallery/placeholders/video-poster.svg',
-    placeholder: true,
-  },
-  {
-    type: 'video',
-    id: 'placeholder-video-2',
-    title: 'Video title',
-    label: 'Process',
-    src: '',
-    poster: '/gallery/placeholders/video-poster.svg',
-    placeholder: true,
-  },
-  {
-    type: 'video',
-    id: 'placeholder-video-3',
-    title: 'Video title',
-    label: 'Result',
-    src: '',
-    poster: '/gallery/placeholders/video-poster.svg',
-    placeholder: true,
   },
 ]

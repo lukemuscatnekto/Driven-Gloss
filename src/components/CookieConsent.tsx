@@ -1,54 +1,114 @@
-import { useEffect, useState } from 'react'
-import { CONSENT_STORAGE_KEY, initAnalyticsIfConsented, loadAnalytics } from '../constants/analytics'
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { CONSENT_STORAGE_KEY, syncAnalytics, readConsent, type Choice } from '../constants/analytics'
+
+function subscribe(onChange: () => void) {
+  window.addEventListener('storage', onChange)
+  window.addEventListener('dg-consent', onChange)
+  return () => {
+    window.removeEventListener('storage', onChange)
+    window.removeEventListener('dg-consent', onChange)
+  }
+}
+
+export function PreferencesButton() {
+  return (
+    <button type="button" onClick={() => window.dispatchEvent(new Event('dg-preferences'))}>
+      Cookie preferences
+    </button>
+  )
+}
 
 export function CookieConsent() {
-  const [visible, setVisible] = useState(false)
-
+  const saved = useSyncExternalStore(subscribe, readConsent, () => undefined)
+  const [dismissed, dismiss] = useState(false)
+  const dialog = useRef<HTMLDialogElement>(null)
   useEffect(() => {
-    initAnalyticsIfConsented()
-    setVisible(!localStorage.getItem(CONSENT_STORAGE_KEY))
+    if (saved !== undefined) syncAnalytics(saved)
+  }, [saved])
+  useEffect(() => {
+    const open = () => {
+      dialog.current?.querySelector('form')?.reset()
+      dialog.current?.showModal()
+    }
+    window.addEventListener('dg-preferences', open)
+    return () => window.removeEventListener('dg-preferences', open)
   }, [])
 
-  const accept = () => {
-    localStorage.setItem(CONSENT_STORAGE_KEY, 'accepted')
-    loadAnalytics()
-    setVisible(false)
+  function choose(value: Choice) {
+    try {
+      localStorage.setItem(CONSENT_STORAGE_KEY, value)
+      window.dispatchEvent(new Event('dg-consent'))
+    } catch {
+      syncAnalytics(null)
+    }
+    dismiss(true)
+    dialog.current?.close()
   }
-
-  const decline = () => {
-    localStorage.setItem(CONSENT_STORAGE_KEY, 'declined')
-    setVisible(false)
-  }
-
-  if (!visible) return null
+  const shortcuts = (
+    <>
+      <button type="button" onClick={() => choose('none')}>
+        Decline all
+      </button>
+      <button type="button" onClick={() => choose('both')}>
+        Accept all
+      </button>
+    </>
+  )
 
   return (
-    <div
-      className="fixed right-0 bottom-0 left-0 z-[70] border-t border-white/10 bg-gray-900 px-4 py-3 text-white print:hidden md:px-6"
-      role="dialog"
-      aria-label="Cookie consent"
-    >
-      <div className="page-container flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <p className="text-xs leading-relaxed text-white/85 sm:text-sm">
-          We use cookies for analytics to improve our site. You can accept or decline optional tracking cookies.
-        </p>
-        <div className="flex shrink-0 gap-2">
-          <button
-            type="button"
-            onClick={decline}
-            className="min-h-10 rounded-sm border border-white/20 px-4 text-xs font-medium tracking-wide text-white/80 uppercase transition-colors hover:border-white/35 hover:text-white"
-          >
-            Decline
-          </button>
-          <button
-            type="button"
-            onClick={accept}
-            className="min-h-10 rounded-sm bg-pink px-4 text-xs font-medium tracking-wide text-white uppercase transition-colors hover:bg-pink-light"
-          >
-            Accept
-          </button>
-        </div>
-      </div>
-    </div>
+    <>
+      {saved === null && !dismissed && (
+        <aside className="consent" aria-label="Cookie consent">
+          <p>
+            Allow optional cookies for Google Analytics and Meta advertising?{' '}
+            <a href="/policies/#cookies">Cookie policy</a>
+          </p>
+          <div>
+            <button type="button" onClick={() => dialog.current?.showModal()}>
+              Manage
+            </button>
+            {shortcuts}
+          </div>
+        </aside>
+      )}
+      <dialog ref={dialog} className="choices" aria-label="Cookie preferences">
+        <form
+          key={saved ?? 'first'}
+          onSubmit={(e) => {
+            e.preventDefault()
+            const data = new FormData(e.currentTarget)
+            choose(
+              data.has('ga')
+                ? data.has('meta')
+                  ? 'both'
+                  : 'analytics'
+                : data.has('meta')
+                  ? 'advertising'
+                  : 'none',
+            )
+          }}
+        >
+          <div className="row-head">
+            <strong>Cookie preferences</strong>
+            <button type="button" onClick={() => dialog.current?.close()}>
+              Close ×
+            </button>
+          </div>
+          <p>We save your choice in this browser. You can change it at any time using the footer.</p>
+          <label>
+            <input type="checkbox" name="ga" defaultChecked={saved === 'analytics' || saved === 'both'} />{' '}
+            Google Analytics for site usage
+          </label>
+          <label>
+            <input type="checkbox" name="meta" defaultChecked={saved === 'advertising' || saved === 'both'} />{' '}
+            Meta Pixel for advertising
+          </label>
+          <div>
+            {shortcuts}
+            <button type="submit">Save choices</button>
+          </div>
+        </form>
+      </dialog>
+    </>
   )
 }

@@ -1,176 +1,240 @@
-import { useState, type FormEvent } from 'react'
-import {
-  QUOTE_SERVICE_OPTIONS,
-  getWhatsAppQuoteUrl,
-} from '../constants'
-import { markCtaInteraction } from '../utils/ctaInteraction'
-import { trackQuoteFormSubmit, trackWhatsAppClick } from '../utils/tracking'
+import { useState, useEffect, type FormEvent } from 'react'
+import { INDOOR, PRICE_NOTE, WHATSAPP_BASE_URL, WHATSAPP_URL, WORKSPACE } from '../constants'
+import { EXTRA_SERVICES, SERVICES, estimate, exclusion, isPaint } from '../pricing'
+import { trackQuoteFormSubmit } from '../utils/tracking'
+import { SectionLabel } from './SectionLabel'
 
-type QuoteFormProps = {
-  className?: string
-  source?: string
-}
+const mobile = 'Mobile service'
+const garage = 'Mosta garage'
+const indoor = 'Mobile service at my garage'
+const today = () => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Malta' }).format(new Date())
 
-type FieldErrors = {
-  car?: string
-  location?: string
-  service?: string
-}
-
-const fieldClassName =
-  'min-h-11 w-full rounded-sm border border-white/12 bg-surface-secondary px-3 text-sm text-white placeholder:text-white/35 focus-visible:border-pink/40 focus-visible:outline-none'
-const labelClassName = 'block text-xs font-medium tracking-[0.14em] text-white/70 uppercase'
-
-export function QuoteForm({ className = '', source = 'hero-quote' }: QuoteFormProps) {
-  const [car, setCar] = useState('')
-  const [location, setLocation] = useState('')
+export function QuoteForm() {
   const [service, setService] = useState('')
-  const [errors, setErrors] = useState<FieldErrors>({})
+  const [extras, setExtras] = useState<string[]>([])
+  const [seats, setSeats] = useState(1)
+  const [appointment, setAppointment] = useState(mobile)
+  const [minDate, setMinDate] = useState('')
+  const paint = isPaint(service)
+  const quote = estimate(service, extras, seats)
+  const needsSeats = service === 'seat-shampoo' || extras.includes('seat-shampoo')
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault()
-
-    const trimmedCar = car.trim()
-    const trimmedLocation = location.trim()
-    const nextErrors: FieldErrors = {}
-
-    if (!trimmedCar) nextErrors.car = 'Please enter your car make and model.'
-    if (!trimmedLocation) nextErrors.location = 'Please enter your location in Malta.'
-    if (!service) nextErrors.service = 'Please select a service.'
-
-    setErrors(nextErrors)
-    if (Object.keys(nextErrors).length > 0) return
-
-    const quoteUrl = getWhatsAppQuoteUrl(trimmedCar, trimmedLocation, service)
-
-    markCtaInteraction()
-    trackQuoteFormSubmit(source)
-    trackWhatsAppClick(source)
-
-    window.open(quoteUrl, '_blank', 'noopener,noreferrer')
+  function choose(id: string) {
+    setService(id)
+    setExtras((prev) => prev.filter((extra) => !exclusion(id, extra)))
   }
 
-  const clearError = (field: keyof FieldErrors) => {
-    if (errors[field]) {
-      setErrors((current) => {
-        const next = { ...current }
-        delete next[field]
-        return next
-      })
+  useEffect(() => {
+    function applyLink() {
+      const hash = window.location.hash
+      if (!hash.startsWith('#book-')) return
+      const id = hash.slice(6)
+      if (id === 'mobile' || (INDOOR && id === 'garage')) setAppointment(id === 'garage' ? garage : mobile)
+      else if (SERVICES.some((s) => s.id === id)) choose(id)
+      else return
+      history.replaceState(null, '', '#book')
+      document.getElementById('book')?.scrollIntoView()
+      document.getElementById('quote-heading')?.focus({ preventScroll: true })
     }
+    const init = window.requestAnimationFrame(() => {
+      setMinDate(today())
+      applyLink()
+    })
+    window.addEventListener('hashchange', applyLink)
+    return () => {
+      window.cancelAnimationFrame(init)
+      window.removeEventListener('hashchange', applyLink)
+    }
+  }, [])
+
+  function submit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault()
+    const form = e.currentTarget
+    const read = (id: string) =>
+      form.querySelector<HTMLInputElement | HTMLTextAreaElement>('#' + id)!.value.trim()
+    const date = read('date')
+    const message = [
+      'Hi DrivenGloss! 👋 I’d like to request a quotation.',
+      read('customer') && 'Name: ' + read('customer'),
+      'Vehicle: ' + read('vehicle') + ' (' + read('category') + ')',
+      'Location in Malta: ' + read('location'),
+      'Service: ' + quote.service,
+      service === 'stage-1' && 'Clay-bar treatment included',
+      quote.lines.length > 0 && 'Extras: ' + quote.lines.map((line) => line.name).join(', '),
+      'Appointment: ' + (paint && appointment === mobile ? indoor : appointment),
+      date && 'Preferred date: ' + date.split('-').reverse().join('/'),
+      read('time') && 'Preferred time: ' + read('time'),
+      read('notes') && 'Notes: ' + read('notes'),
+      quote.base == null ? quote.price : 'Estimated starting price: ' + quote.price,
+      'Could you please confirm the final price and your availability? Thank you!',
+    ]
+      .filter(Boolean)
+      .join('\n')
+    trackQuoteFormSubmit(service)
+    window.location.assign(WHATSAPP_BASE_URL + '?text=' + encodeURIComponent(message))
   }
 
   return (
-    <form
-      onSubmit={handleSubmit}
-      className={className}
-      aria-label="Get a Free Quote"
-      noValidate
-    >
-      <p className={labelClassName}>Get a Free Quote</p>
-      <p className="mt-2 text-sm leading-relaxed text-white/65">
-        Tell us your car model, location, and the service you need. We&apos;ll reply on WhatsApp with a clear
-        quote.
-      </p>
-      <p className="mt-2 text-[0.65rem] tracking-[0.08em] text-white/45">
-        No obligation · Fast reply · Mobile detailing across Malta
-      </p>
-
-      <div className="mt-4 space-y-3">
-        <div>
-          <label htmlFor="quote-car" className={labelClassName}>
-            Car make / model
-          </label>
-          <input
-            id="quote-car"
-            name="car"
-            type="text"
-            autoComplete="off"
-            value={car}
-            onChange={(event) => {
-              setCar(event.target.value)
-              clearError('car')
-            }}
-            placeholder="e.g. BMW 1 Series, Toyota Yaris, Ford Ranger"
-            className={`${fieldClassName} mt-1.5`}
-            aria-invalid={errors.car ? true : undefined}
-            aria-describedby={errors.car ? 'quote-car-error' : undefined}
-          />
-          {errors.car && (
-            <p id="quote-car-error" className="mt-1.5 text-xs text-pink-light" role="alert">
-              {errors.car}
-            </p>
-          )}
+    <section className="block-section" id="book" aria-labelledby="quote-heading">
+      <div className="page-container">
+        <div aria-hidden="true" className="quote-targets">
+          {[...SERVICES.map((item) => item.id), 'garage', 'mobile'].map((id) => (
+            <span key={id} id={'book-' + id} />
+          ))}
         </div>
-
-        <div>
-          <label htmlFor="quote-location" className={labelClassName}>
-            Location in Malta
-          </label>
-          <input
-            id="quote-location"
-            name="location"
-            type="text"
-            autoComplete="off"
-            value={location}
-            onChange={(event) => {
-              setLocation(event.target.value)
-              clearError('location')
-            }}
-            placeholder="e.g. Mosta, Sliema, Bugibba"
-            className={`${fieldClassName} mt-1.5`}
-            aria-invalid={errors.location ? true : undefined}
-            aria-describedby={errors.location ? 'quote-location-error' : undefined}
-          />
-          {errors.location && (
-            <p id="quote-location-error" className="mt-1.5 text-xs text-pink-light" role="alert">
-              {errors.location}
+        <SectionLabel>WhatsApp quotation</SectionLabel>
+        <h2 className="section-heading" tabIndex={-1} id="quote-heading">
+          Tell us about your car
+        </h2>
+        <p className="lead">
+          Choose a service to see your starting price. Leave the date open if you’re flexible.
+        </p>
+        <form className="booking-form quote-grid" onSubmit={submit} autoComplete="on">
+          <fieldset disabled={!minDate} className="fields">
+            <legend className="sr-only">Service and vehicle details</legend>
+            <label className="wide">
+              Preferred service
+              <select id="service" value={service} onChange={(e) => choose(e.target.value)} required>
+                <option value="">Select a service</option>
+                {SERVICES.map((item) => (
+                  <option value={item.id} key={item.id}>
+                    {item.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              Vehicle make and model
+              <input id="vehicle" placeholder="e.g. BMW 3 Series" maxLength={90} required pattern=".*\S.*" />
+            </label>
+            <label>
+              Vehicle size
+              <select id="category" required defaultValue="">
+                <option value="">Choose category</option>
+                {[
+                  'Small car',
+                  'Medium car',
+                  'Large car / estate',
+                  'SUV / 4×4',
+                  'Van / MPV',
+                  'Other / unsure',
+                ].map((v) => (
+                  <option key={v}>{v}</option>
+                ))}
+              </select>
+            </label>
+            <label>
+              Location in Malta
+              <input
+                id="location"
+                autoComplete="address-level2"
+                placeholder="Town or locality"
+                maxLength={90}
+                required
+                pattern=".*\S.*"
+              />
+            </label>
+            <label>
+              Appointment preference
+              <select id="appointment" value={appointment} onChange={(e) => setAppointment(e.target.value)}>
+                <option value={mobile}>{paint ? indoor : mobile}</option>
+                {INDOOR && <option>{garage}</option>}
+              </select>
+            </label>
+            {paint && <p className="wide notice">{WORKSPACE}</p>}
+            <details className="wide add-ons">
+              <summary>Optional extras ({extras.length})</summary>
+              {EXTRA_SERVICES.map((extra) => {
+                const reason = exclusion(service, extra.id)
+                return (
+                  <label key={extra.id}>
+                    <input
+                      type="checkbox"
+                      value={extra.id}
+                      checked={extras.includes(extra.id)}
+                      disabled={Boolean(reason)}
+                      onChange={(e) =>
+                        setExtras(
+                          e.target.checked ? [...extras, extra.id] : extras.filter((id) => id !== extra.id),
+                        )
+                      }
+                    />
+                    {extra.name}
+                    <small>{reason || extra.price}</small>
+                  </label>
+                )
+              })}
+            </details>
+            {needsSeats && (
+              <label className="wide">
+                Number of seats to shampoo
+                <select id="seats" value={seats} onChange={(e) => setSeats(Number(e.target.value))}>
+                  {Array.from({ length: 12 }, (_, i) => (
+                    <option key={i}>{i + 1}</option>
+                  ))}
+                </select>
+              </label>
+            )}
+            <label>
+              Preferred date (optional)
+              <input type="date" id="date" min={minDate} onFocus={() => setMinDate(today())} />
+            </label>
+            <label>
+              Preferred time (optional)
+              <input id="time" type="time" />
+            </label>
+            <label className="wide">
+              Your name (optional)
+              <input id="customer" autoComplete="given-name" maxLength={60} />
+            </label>
+            <label className="wide">
+              Additional notes (optional)
+              <textarea
+                id="notes"
+                rows={2}
+                maxLength={500}
+                placeholder="Areas of concern, access or parking details"
+              />
+            </label>
+          </fieldset>
+          <div className="panel estimate" aria-label="Quotation summary">
+            <SectionLabel>Your estimate</SectionLabel>
+            <div aria-live="polite" aria-atomic="true">
+              <p className="pair">
+                <span>{quote.service || 'Choose a service'}</span>
+                <b>{quote.base != null && '€' + quote.base}</b>
+              </p>
+              {service === 'stage-1' && <p className="notice">Clay-bar treatment included</p>}
+              {service === 'deep-detail' && (
+                <p className="notice">Seat, carpet and mat shampooing included</p>
+              )}
+              {quote.lines.map((line) => (
+                <p className="pair" key={line.name}>
+                  <span>{line.name}</span>
+                  <b>€{line.cost}</b>
+                </p>
+              ))}
+              <p className="total">
+                Estimated starting total<strong>{service ? quote.price : '—'}</strong>
+              </p>
+            </div>
+            <p>{PRICE_NOTE}</p>
+            <button type="submit" className="action" disabled={!minDate}>
+              Continue to WhatsApp ↗
+            </button>
+            <p>
+              Review your message and attach photos in WhatsApp. You choose when to send it. Your appointment
+              is only confirmed when we agree it with you.
             </p>
-          )}
-        </div>
-
-        <div>
-          <label htmlFor="quote-service" className={labelClassName}>
-            Service needed
-          </label>
-          <select
-            id="quote-service"
-            name="service"
-            value={service}
-            onChange={(event) => {
-              setService(event.target.value)
-              clearError('service')
-            }}
-            className={`${fieldClassName} mt-1.5`}
-            aria-invalid={errors.service ? true : undefined}
-            aria-describedby={errors.service ? 'quote-service-error' : undefined}
-          >
-            <option value="" disabled>
-              Select a service
-            </option>
-            {QUOTE_SERVICE_OPTIONS.map((option) => (
-              <option key={option} value={option}>
-                {option}
-              </option>
-            ))}
-          </select>
-          {errors.service && (
-            <p id="quote-service-error" className="mt-1.5 text-xs text-pink-light" role="alert">
-              {errors.service}
-            </p>
-          )}
-        </div>
+            <a className="inline-link" href="/policies/#privacy">
+              How we use your details
+            </a>
+          </div>
+        </form>
+        <noscript>
+          <a href={WHATSAPP_URL}>Request a quote on WhatsApp</a>
+        </noscript>
       </div>
-
-      <button
-        type="submit"
-        className="btn mt-4 inline-flex min-h-11 w-full items-center justify-center rounded-sm bg-pink text-sm font-semibold tracking-[0.08em] text-white uppercase transition-colors hover:bg-pink-light focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-light"
-      >
-        Get My Free Quote
-      </button>
-      <p className="mt-2 text-[0.65rem] leading-relaxed text-white/45">
-        WhatsApp opens next — send photos for a more accurate quote.
-      </p>
-    </form>
+    </section>
   )
 }

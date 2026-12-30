@@ -1,98 +1,46 @@
-import {
-  FACEBOOK_URL,
-  INSTAGRAM_HANDLE,
-  INSTAGRAM_URL,
-  PHONE_DISPLAY_INTL,
-  SERVICE_AREA,
-  SOCIAL_LINK_PROPS,
-  WHATSAPP_URL,
-} from '../constants'
-import { markCtaInteraction } from '../utils/ctaInteraction'
-import { trackLinkClick } from '../utils/tracking'
+import { PHONE_TEL, PHONE_DISPLAY_INTL } from '../constants'
+import { guides } from '../guides'
 import { Logo } from './Logo'
-import { PageContainer } from './PageContainer'
 import { SocialIconRow } from './SocialIcons'
+import { PreferencesButton } from './CookieConsent'
+import { trackLinkClick } from '../utils/tracking'
 
 export function Footer() {
-  const year = new Date().getFullYear()
-
   return (
-    <footer className="mobile-footer border-t border-white/6 bg-surface-footer pt-4 pr-20 pb-[calc(72px+env(safe-area-inset-bottom))] md:border-t-0 md:pr-0 md:pt-7 md:pb-10">
-      <PageContainer className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between md:gap-6">
-        <div className="flex flex-col gap-1.5 md:gap-3">
-          <Logo variant="footer" />
-          <p className="text-xs tracking-[0.14em] text-white/45 uppercase">Mobile detailing in Malta</p>
-        </div>
-
-        <div className="flex flex-col gap-0.5 text-sm text-white/65 md:gap-2">
-          <a
-            href={WHATSAPP_URL}
-            {...SOCIAL_LINK_PROPS}
-            onClick={() => {
-              markCtaInteraction()
-              trackLinkClick(WHATSAPP_URL, { source: 'footer-whatsapp' })
-            }}
-            className="min-h-11 py-1 transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-light"
-          >
-            WhatsApp: {PHONE_DISPLAY_INTL}
-          </a>
-          <a
-            href={INSTAGRAM_URL}
-            {...SOCIAL_LINK_PROPS}
-            onClick={() => {
-              markCtaInteraction()
-              trackLinkClick(INSTAGRAM_URL, { source: 'footer-instagram' })
-            }}
-            className="min-h-11 py-1 transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-light"
-          >
-            Instagram: {INSTAGRAM_HANDLE}
-          </a>
-          <p className="min-h-11 py-1">Service area: {SERVICE_AREA}</p>
-          <a
-            href={FACEBOOK_URL}
-            {...SOCIAL_LINK_PROPS}
-            className="min-h-11 py-1 transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-light"
-          >
-            Facebook
-          </a>
-          <div className="mt-2 md:hidden">
-            <SocialIconRow size="sm" />
+    <footer className="site-end">
+      <div className="page-container">
+        <div className="foot-columns">
+          <div>
+            <Logo variant="nav" />
+            <p>We Come To You. You Drive The Gloss.</p>
+            <a href={PHONE_TEL} onClick={() => trackLinkClick(PHONE_TEL, { source: 'footer' })}>
+              {PHONE_DISPLAY_INTL}
+            </a>
+            <SocialIconRow />
           </div>
+          <nav aria-label="Service guides">
+            {guides.map((g) => (
+              <a key={g.slug} href={'/' + g.slug + '/'}>
+                {g.label}
+              </a>
+            ))}
+          </nav>
+          <nav aria-label="Policies">
+            <a href="/policies/#privacy">Privacy policy</a>
+            <a href="/policies/#cookies">Cookie policy</a>
+            <PreferencesButton />
+            <a href="/policies/#terms">Terms &amp; conditions</a>
+            <a href="/policies/#appointments">Bookings &amp; cancellations</a>
+          </nav>
         </div>
-      </PageContainer>
-
-      <PageContainer className="mt-5 border-t border-white/6 pt-4">
-        <nav aria-label="Service guides" className="flex flex-wrap gap-x-5 gap-y-2 text-xs text-white/45">
-          <a href="/mobile-car-wash-malta/" className="transition-colors hover:text-white/80">Mobile Car Wash Malta</a>
-          <a href="/car-interior-cleaning-malta/" className="transition-colors hover:text-white/80">Interior Cleaning Malta</a>
-          <a href="/headlight-restoration-malta/" className="transition-colors hover:text-white/80">Headlight Restoration Malta</a>
-          <a href="/car-detailing-mosta/" className="transition-colors hover:text-white/80">Car Detailing Mosta</a>
-        </nav>
-      </PageContainer>
-
-      <PageContainer className="mt-4 flex flex-col gap-1 border-t border-white/6 pt-4 text-xs text-white/35 md:mt-6 md:flex-row md:items-center md:justify-between md:gap-2 md:pt-5">
-        <p>&copy; {year} Driven Gloss. All rights reserved.</p>
-        <a
-          href="#"
-          className="min-h-11 py-1 tracking-wide uppercase transition-colors hover:text-white/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-light"
-        >
-          Back to top
-        </a>
-      </PageContainer>
-
-      <PageContainer className="mt-2 pt-1">
-        <p className="text-[0.65rem] leading-relaxed text-white/30">
-          Designed & built by{' '}
-          <a
-            href="https://form-and-signal.vercel.app/"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="font-medium tracking-[0.14em] text-white/45 uppercase transition-colors hover:text-white/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-light"
-          >
-            FORM & SIGNAL
+        <div className="row-head">
+          <p>© {new Date().getFullYear()} DrivenGloss Detailing · Malta</p>
+          <a href="https://form-and-signal.vercel.app/" rel="noopener noreferrer" target="_blank">
+            Design by Form &amp; Signal
           </a>
-        </p>
-      </PageContainer>
+          <a href="#root">Back to top ↑</a>
+        </div>
+      </div>
     </footer>
   )
 }
